@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новогодняя ASCII-открытка</title>
+<meta name="description" content="Анимированные ASCII-ёлка и снежинка с вашим текстом. Одиннадцать палитр, сохранение в PNG и видео.">
+</head>
+<body>
+<main class="ascii-page">
+  <div class="ascii-wrap">
+    <p class="ascii-kicker" aria-hidden="true">&gt; ascii otkrytka_</p>
+    <h1 class="ascii-title">Новогодняя ASCII-открытка</h1>
+    <p class="ascii-subtitle">Ёлка и снежинка из символов. Напишите своё поздравление, выберите цвета — и сохраните открытку себе или отправьте друзьям.</p>
+
+    <div class="ascii-tabs" role="tablist" aria-label="Выбор фигуры">
+      <button type="button" role="tab" id="tabTreeBtn" aria-selected="true" class="is-active">Ёлка</button>
+      <button type="button" role="tab" id="tabSnowflakeBtn" aria-selected="false">&#10052; Снежинка</button>
+    </div>
+
+    <div class="ascii-studio" id="studioEl" aria-label="Анимированная ASCII-ёлка">
+      <div class="ascii-studio__controls">
+        <label class="ascii-field" id="nameField">
+          <span>Текст</span>
+          <input id="nameInput" type="text" value="2027" placeholder="Введите текст" autocomplete="off" spellcheck="false" enterkeyhint="done">
+        </label>
+        <div class="ascii-styles" id="finishGroup" role="radiogroup" aria-label="Цвет ёлки">
+          <button type="button" role="radio" aria-checked="true" class="is-active" data-finish="forest"><i class="ascii-swatch ascii-swatch--forest" aria-hidden="true"></i>Лес</button>
+          <button type="button" role="radio" aria-checked="false" data-finish="snow"><i class="ascii-swatch ascii-swatch--snow" aria-hidden="true"></i>Снег</button>
+          <button type="button" role="radio" aria-checked="false" data-finish="gold"><i class="ascii-swatch ascii-swatch--gold" aria-hidden="true"></i>Золото</button>
+          <button type="button" role="radio" aria-checked="false" data-finish="rose"><i class="ascii-swatch ascii-swatch--rose" aria-hidden="true"></i>Роза</button>
+          <button type="button" role="radio" aria-checked="false" data-finish="midnight"><i class="ascii-swatch ascii-swatch--midnight" aria-hidden="true"></i>Полночь</button>
+          <button type="button" role="radio" aria-checked="false" data-finish="aurora"><i class="ascii-swatch ascii-swatch--aurora" aria-hidden="true"></i>Сияние</button>
+          <button type="button" role="radio" aria-checked="false" data-finish="neon"><i class="ascii-swatch ascii-swatch--neon" aria-hidden="true"></i>Неон</button>
+          <button type="button" role="radio" aria-checked="false" data-finish="lava"><i class="ascii-swatch ascii-swatch--lava" aria-hidden="true"></i>Лава</button>
+          <button type="button" role="radio" aria-checked="false" data-finish="candy"><i class="ascii-swatch ascii-swatch--candy" aria-hidden="true"></i>Леденец</button>
+          <button type="button" role="radio" aria-checked="false" data-finish="ice"><i class="ascii-swatch ascii-swatch--ice" aria-hidden="true"></i>Лёд</button>
+          <button type="button" role="radio" aria-checked="false" data-finish="silver"><i class="ascii-swatch ascii-swatch--silver" aria-hidden="true"></i>Серебро</button>
+        </div>
+      </div>
+
+      <div class="ascii-scene">
+        <canvas id="treeCanvas" class="ascii-scene__canvas" role="img" aria-label="Анимированная ASCII-ёлка: 2027"></canvas>
+        <button type="button" class="ascii-scene__replay" id="replayBtn" aria-label="Повторить" title="Повторить"><span aria-hidden="true">&#8635;</span></button>
+      </div>
+
+      <div class="ascii-actions">
+        <button type="button" class="ascii-action ascii-action--primary" id="saveVideoBtn" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span id="saveVideoLabel">Сохранить видео</span>
+        </button>
+        <button type="button" class="ascii-action" id="savePngBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.4"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>
+          <span>Сохранить PNG</span>
+        </button>
+        <button type="button" class="ascii-action" id="copyTextBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          <span>Скопировать текст</span>
+        </button>
+      </div>
+
+      <p class="ascii-status" id="statusEl" aria-live="polite"></p>
+
+      <div class="ascii-copy-fallback" id="copyFallback" hidden>
+        <label for="copyFallbackText">Текст открытки — выделите его и скопируйте вручную:</label>
+        <textarea id="copyFallbackText" readonly rows="18" spellcheck="false"></textarea>
+        <button type="button" class="ascii-action" id="copyFallbackClose">Скрыть</button>
+      </div>
+
+      <p class="ascii-privacy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span>Открытка собирается прямо в вашем браузере — текст никуда не отправляется.</span>
+      </p>
+    </div>
+  </div>
+</main>
+
+<style>
+  body { margin: 0; background: #0b0614; text-align: left; }
+  .ascii-page {
+    --gold: #e0aaff;
+    --line: rgba(255,255,255,.16);
+    --text: #f4effe;
+    --muted: #ab9fc7;
+    --red: #9333ea;
+    --red-hover: #a855f7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh;
+    background: radial-gradient(1000px 620px at 50% -10%, #30145c 0%, #0b0614 62%);
+    color: var(--text);
+    font-family: var(--font);
+    padding: 28px 16px 40px;
+  }
+  .ascii-page * { box-sizing: border-box; }
+  .ascii-wrap { width: min(560px, 100%); margin: 0 auto; }
+  .ascii-kicker { color: var(--gold); font: 600 14px var(--mono); letter-spacing: .04em; margin: 0 0 10px; }
+  .ascii-title { font-size: clamp(28px, 6vw, 40px); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 8px; }
+  .ascii-subtitle { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 0 0 20px; }
+  .ascii-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .ascii-tabs button {
+    flex: 1; min-height: 42px; border-radius: 21px; border: 1px solid var(--line); background: transparent;
+    color: var(--text); font: 700 15px var(--font); cursor: pointer; padding: 0 16px;
+  }
+  .ascii-tabs button:hover { background: rgba(255,255,255,.05); }
+  .ascii-tabs button.is-active { border-color: var(--gold); color: var(--gold); background: rgba(224,170,255,.14); }
+  .ascii-studio { gap: 14px; display: grid; }
+  .ascii-studio__controls { gap: 12px; display: grid; }
+  .ascii-field { color: var(--muted); gap: 6px; font-size: 13px; font-weight: 600; display: grid; }
+  .ascii-field[hidden] { display: none; }
+  .ascii-field input {
+    border: 1px solid var(--line); width: 100%; height: 48px; color: var(--text);
+    font: 600 17px var(--font); background: rgba(21,12,43,.85); border-radius: 12px; padding: 0 16px;
+  }
+  .ascii-field input:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .ascii-styles { gap: 8px; display: flex; flex-wrap: wrap; }
+  .ascii-styles button {
+    border: 1px solid var(--line); min-height: 36px; color: var(--text); font: 600 13px var(--font);
+    cursor: pointer; background: transparent; border-radius: 18px; flex: none; padding: 0 14px;
+    align-items: center; gap: 7px; display: inline-flex;
+  }
+  .ascii-styles button:hover { background: rgba(255,255,255,.05); }
+  .ascii-styles button.is-active { border-color: var(--gold); color: var(--gold); background: rgba(224,170,255,.14); }
+  .ascii-swatch { border-radius: 50%; width: 12px; height: 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); flex: none; }
+  .ascii-swatch--forest { background: #3c9a63; }
+  .ascii-swatch--snow { background: #e9eef0; }
+  .ascii-swatch--gold { background: #e7b45e; }
+  .ascii-swatch--rose { background: #e993ab; }
+  .ascii-swatch--midnight { background: #3e5f9c; }
+  .ascii-swatch--aurora { background: linear-gradient(135deg, #57b5a4, #6774b8); }
+  .ascii-swatch--neon { background: linear-gradient(135deg, #b46bff, #38f2ff); }
+  .ascii-swatch--lava { background: linear-gradient(135deg, #ff6b3d, #ffd34e); }
+  .ascii-swatch--candy { background: linear-gradient(135deg, #ff4d6d, #ffffff); }
+  .ascii-swatch--ice { background: linear-gradient(135deg, #38bdf8, #cffafe); }
+  .ascii-swatch--silver { background: linear-gradient(135deg, #9aa5b5, #eef2f7); }
+  .ascii-scene { background: #0d0718; border-radius: 18px; position: relative; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 24px 60px rgba(0,0,0,.45); }
+  .ascii-scene__canvas { aspect-ratio: 39.6 / 53.04; width: 100%; display: block; }
+  .ascii-scene__replay {
+    top: 10px; inset-inline-end: 10px; color: #e3d7fb; cursor: pointer; background: rgba(13,7,24,.82);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 50%; place-items: center; width: 40px; height: 40px;
+    display: grid; position: absolute; font-size: 22px; line-height: 1; padding: 0;
+  }
+  .ascii-scene__replay:hover { color: var(--gold); border-color: var(--gold); }
+  .ascii-actions { flex-wrap: wrap; gap: 8px; display: flex; }
+  .ascii-action {
+    min-height: 42px; color: var(--text); font: 600 14px var(--font); cursor: pointer; white-space: nowrap;
+    background: transparent; border: 1px solid rgba(233,225,255,.26); border-radius: 21px;
+    justify-content: center; align-items: center; gap: 6px; padding: 0 16px; display: inline-flex;
+  }
+  .ascii-action svg { width: 18px; height: 18px; flex: none; }
+  .ascii-action:hover { background: rgba(255,255,255,.05); }
+  .ascii-action:disabled { opacity: .6; cursor: progress; }
+  .ascii-action--primary { background: var(--red); color: #fff; border-color: transparent; }
+  .ascii-action--primary:hover { background: var(--red-hover); }
+  .ascii-status { min-height: 1.4em; margin: 0; color: var(--gold); font-size: 13px; line-height: 1.5; }
+  .ascii-status.is-error { color: #ff9d9d; }
+  .ascii-privacy { color: var(--muted); align-items: flex-start; gap: 6px; margin: 0; font-size: 13px; line-height: 1.5; display: flex; }
+  .ascii-privacy svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+  .ascii-copy-fallback { display: grid; gap: 8px; }
+  .ascii-copy-fallback[hidden] { display: none; }
+  .ascii-copy-fallback label { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .ascii-copy-fallback textarea {
+    width: 100%; resize: vertical; color: #e3d7fb; background: #150b2b; border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px; font: 12px/1.5 var(--mono); white-space: pre; overflow: auto;
+  }
+  .ascii-copy-fallback textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .ascii-copy-fallback .ascii-action { justify-self: start; }
+  @media (max-width: 520px) {
+    .ascii-actions > .ascii-action { flex: 1 1 calc(50% - 4px); }
+    .ascii-actions > .ascii-action--primary { flex-basis: 100%; }
+  }
+</style>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------- Константы сцены (64x52 символа) ---------- */
+const COLS = 64, ROWS = 52, CX = 32, CY = 45;
+const CELL_H = 6.6;
+const CELL_W = 6.6 * 1.02 / 0.6;
+const TILT = 0.26, COS_TILT = Math.cos(TILT), SIN_TILT = Math.sin(TILT);
+const CANVAS_ASPECT = 54.06 / 39.6;
+const MONO_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
+const SCENE_BG = "#0d0718";
+const MERRY_PLAIN = "С Новым годом!";
+const PROFILE = [.29, .73, 1, .87, .63, .29, .035, 0];
+
+const CROWNS = {
+  fir:     { tiers: 8, width: 1.58, height: 4.62, lobes: 13, sweep: .045, bell: .14, fullness: .97 },
+  pillow:  { tiers: 7, width: 1.66, height: 4.44, lobes: 7,  sweep: .016, bell: .11, fullness: .91 },
+  ruffle:  { tiers: 7, width: 1.62, height: 4.60, lobes: 10, sweep: .05,  bell: .25, fullness: .94 },
+  blossom: { tiers: 8, width: 1.63, height: 4.48, lobes: 15, sweep: .025, bell: .15, fullness: .95 },
+  spruce:  { tiers: 8, width: 1.53, height: 4.78, lobes: 9,  sweep: .125, bell: .22, fullness: 1.05 },
+  ribbon:  { tiers: 7, width: 1.57, height: 4.65, lobes: 6,  sweep: .145, bell: .26, fullness: 1.02 }
+};
+
+const FINISH_CONFIG = {
+  forest:   { crown: CROWNS.fir,     leaf: "#1f6b4f", light: "#7fcf84", bulbs: ["#ff6b6b","#ffd34e","#6cb8ff","#ff9de0","#fff3c4"], gifts: ["#e2534f","#4f8fe0","#f0b53c"] },
+  snow:     { crown: CROWNS.pillow,  leaf: "#6f8f9a", light: "#f8efea", frost: "#ffffff", bulbs: ["#ffe8b4","#c7faff","#ffb8c9"], gifts: ["#d9e9f5","#e2534f","#9fc3d6"] },
+  gold:     { crown: CROWNS.ruffle,  leaf: "#9a5e2e", light: "#ffd27a", bulbs: ["#fff3c4","#ffb35c","#ffffff"], gifts: ["#7a1f2e","#f3e2b8","#2f5d4c"] },
+  rose:     { crown: CROWNS.blossom, leaf: "#8a3a5c", light: "#ff9fbb", frost: "#ffd4d1", bulbs: ["#fff1bb","#ffffff","#ffc2d1"], gifts: ["#f6d6e0","#c04d78","#e9c27a"] },
+  midnight: { crown: CROWNS.spruce,  leaf: "#1f3d6e", light: "#7fa6e6", bulbs: ["#ecb675","#ffe5aa","#acc9fc"], gifts: ["#e9c27a","#3e6fc4","#c9d9ff"] },
+  aurora:   { crown: CROWNS.ribbon,  leaf: "#1e4a5e", light: "#8cecb0", colors: ["#479a95","#5269a2","#57b5a4","#6774b8","#75c1b2","#5c7aae","#80d1a3"], bulbs: ["#c7fff0","#ffe8b4","#b8c8ff"], gifts: ["#57b5a4","#6774b8","#ffe8b4"] },
+  neon:     { crown: CROWNS.spruce,  leaf: "#2b1160", light: "#c084ff", bulbs: ["#38f2ff","#ff4dff","#a6ff4d","#ffe93c","#ffffff"], gifts: ["#ff2bd6","#00d5ff","#7c3cff"] },
+  lava:     { crown: CROWNS.blossom, leaf: "#4a1408", light: "#ff9a3d", bulbs: ["#ffd34e","#ff6b3d","#ff2e2e","#fff3c4"], gifts: ["#8f1d1d","#e25f2a","#ffb347"] },
+  candy:    { crown: CROWNS.pillow,  leaf: "#7a1f2e", light: "#ffffff", colors: ["#d92b3a","#f8f9fa","#d92b3a","#f8f9fa","#d92b3a","#f8f9fa","#e5383b"], bulbs: ["#ffffff","#ff4757","#ffd166"], gifts: ["#d92b3a","#f6e8ea","#2a9d8f"] },
+  ice:      { crown: CROWNS.spruce,  leaf: "#0d4f63", light: "#7fe7ff", frost: "#e8fdff", bulbs: ["#a5f3fc","#ffffff","#38bdf8","#fef9c3"], gifts: ["#9be8ff","#dff6ff","#3e8fb5"] },
+  silver:   { crown: CROWNS.fir,     leaf: "#5b6472", light: "#e8edf5", frost: "#ffffff", bulbs: ["#ffffff","#dbe4f0","#f5e6b8"], gifts: ["#c8d2de","#8b98a9","#e9eef5"] }
+};
+
+/* Таймлайн сборки ёлки, секунды */
+const TIMELINE = { trunk: .25, tiers: .8, tierStep: .48, tierDrop: .62, ribbonDur: 2.2, ribbon: 0, lights: 0, gifts: 0, star: 0, name: 0, end: 0 };
+TIMELINE.ribbon = TIMELINE.tiers + 7 * TIMELINE.tierStep + TIMELINE.tierDrop;
+TIMELINE.lights = TIMELINE.ribbon + 1.3;
+TIMELINE.gifts  = TIMELINE.lights + 1.2;
+TIMELINE.star   = TIMELINE.gifts + .9;
+TIMELINE.name   = TIMELINE.star + .8;
+TIMELINE.end    = TIMELINE.name + 1.6;
+
+const GIFT_PLACEMENTS = [
+  { side: -1, offset: 20, w: 11, h: 5, color: 0 },
+  { side: -1, offset: 29, w: 6,  h: 3, color: 2 },
+  { side:  1, offset: 19, w: 9,  h: 4, color: 1 },
+  { side:  1, offset: 28, w: 7,  h: 3, color: 0 }
+];
+const LEAF_CHARS = ["x*%v", "x*%&", "%&#*W", "#%&W@", "#@&%W", "@#&W%"];
+const SHADOW_CHARS = "x*%";
+const STAR_ART = [
+  "     *     ",
+  "    #*#    ",
+  "**###@###**",
+  "   #####   ",
+  "  *## ##*  ",
+  " *#     #* "
+];
+const STAR_CENTER_COL = (STAR_ART[0].length - 1) / 2;
+const STAR_CENTER_ROW = (STAR_ART.length - 1) / 2;
+const STAR_LEFT = CX - STAR_CENTER_COL;
+
+/* ---------- Утилиты ---------- */
+const WIDE_CHAR = /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]|\p{Extended_Pictographic}/u;
+function charWidth(ch) { return WIDE_CHAR.test(ch) ? 2 : 1; }
+
+function graphemes(str) {
+  return (typeof Intl !== "undefined" && "Segmenter" in Intl)
+    ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(str)].map(s => s.segment)
+    : Array.from(str);
+}
+function cleanName(str) {
+  return graphemes(String(str).replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, " ").replace(/\s+/g, " ").trim()).slice(0, 16).join("");
+}
+function seededRandom(seed) {
+  let t = seed || 1;
+  return () => {
+    t = (t + 1831565813) | 0;
+    let e = Math.imul(t ^ (t >>> 15), 1 | t);
+    e = (e + Math.imul(e ^ (e >>> 7), 61 | e)) ^ e;
+    return ((e ^ (e >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hexToRgb(hex) {
+  const t = parseInt(hex.slice(1), 16);
+  return [t >> 16 & 255, t >> 8 & 255, t & 255];
+}
+const mixRgb = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const rgbString = c => "rgb(" + Math.round(Math.min(255, c[0])) + "," + Math.round(Math.min(255, c[1])) + "," + Math.round(Math.min(255, c[2])) + ")";
+const clamp01 = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+const easeOutCubic = t => 1 - (1 - t) ** 3;
+function bounceEase(e) {
+  if (e < 1 / 2.75) return 7.5625 * e * e;
+  if (e < 2 / 2.75) { e -= 1.5 / 2.75; return 7.5625 * e * e + .75; }
+  if (e < 2.5 / 2.75) { e -= 2.25 / 2.75; return 7.5625 * e * e + .9375; }
+  e -= 2.625 / 2.75; return 7.5625 * e * e + .984375;
+}
+function profileAt(t) {
+  const x = clamp01(t, 0, .9999) * (PROFILE.length - 1);
+  const n = Math.floor(x);
+  return PROFILE[n] + (PROFILE[n + 1] - PROFILE[n]) * (x - n);
+}
+
+/* ---------- Крона: точки поверхности и лампочки ---------- */
+function buildCrown(config, rand) {
+  const crown = config.crown;
+  const stages = Array.from({ length: crown.tiers }, (_, tier) => {
+    const ratio = tier / (crown.tiers - 1);
+    const start = .47 + ratio * (crown.height - 1.13);
+    return {
+      start,
+      height: (crown.height - start) * .15 + .56,
+      width: crown.width * (1 - ratio * .93) ** crown.fullness,
+      phase: rand() * Math.PI * 2
+    };
+  });
+  stages[stages.length - 1].height = crown.height - stages[stages.length - 1].start;
+
+  const leaf = hexToRgb(config.leaf), light = hexToRgb(config.light);
+  const frost = config.frost ? hexToRgb(config.frost) : null;
+  const points = [];
+
+  stages.forEach((stage, tier) => {
+    const tierLight = config.colors
+      ? hexToRgb(config.colors[Math.round(tier / (stages.length - 1) * (config.colors.length - 1))])
+      : light;
+    for (let step = 0; step <= 18; step++) {
+      const a = step / 18;
+      const bellShape = Math.sin(Math.PI * a) ** 1.3;
+      for (let f = 0; f < 120; f++) {
+        const angle = (f + (step % 2) * .5) / 120 * Math.PI * 2;
+        const lobe = Math.cos(crown.lobes * angle + stage.phase + a * 1.9) * .72 + Math.cos(3 * angle - stage.phase) * .28;
+        const flare = a < .32 ? 1 + .26 * (1 - a / .32) : 1;
+        const radius = Math.max(.006, stage.width * profileAt(a) * (1 + crown.bell * 1.5 * bellShape * lobe) * flare);
+        const y = stage.start + a * stage.height + stage.width * crown.sweep * bellShape * lobe;
+        let color = mixRgb(leaf, tierLight, Math.min(.87, .1 + a * .62 + Math.max(0, lobe) * .2 + rand() * .1));
+        if (frost) color = mixRgb(color, frost, clamp01((a + lobe * .21 - .31) * (.74 + rand() * .2)));
+        const next = stages[tier + 1];
+        const gap = next ? next.start + .08 - y : 9;
+        const shadow = gap > 0 && gap < .42 ? 1 - gap / .42 : 0;
+        points.push({
+          x: Math.sin(angle) * radius, y, z: Math.cos(angle) * radius,
+          tier, t: a, lobe, nx: Math.sin(angle), nz: Math.cos(angle),
+          shadow, pick: rand(), color
+        });
+      }
+    }
+  });
+
+  const bulbs = [];
+  stages.forEach((stage, tier) => {
+    if (tier === stages.length - 1) return;
+    const o = .3, s = Math.sin(Math.PI * o) ** 1.3;
+    for (let r = 0; r < crown.lobes; r += 2) {
+      const angle = (Math.PI * 2 * r - stage.phase - o * 1.9) / crown.lobes;
+      const u = stage.width * profileAt(o) * (1 + crown.bell * s) * 1.04;
+      bulbs.push({
+        tier,
+        x: Math.sin(angle) * u,
+        y: stage.start + o * stage.height + stage.width * crown.sweep * s,
+        z: Math.cos(angle) * u,
+        color: config.bulbs[Math.floor(rand() * config.bulbs.length)],
+        phase: rand() * Math.PI * 2,
+        order: rand()
+      });
+    }
+  });
+
+  return {
+    stages, points, bulbs, height: crown.height,
+    outline(y) {
+      let t = 0;
+      for (const stage of stages) {
+        const r = (y - stage.start) / stage.height;
+        if (r >= 0 && r <= 1) t = Math.max(t, stage.width * profileAt(r) * (1 + crown.bell * .6));
+      }
+      return t;
+    }
+  };
+}
+
+/* ---------- Имя на верхушке: растеризация текста в символы ---------- */
+function rasterizeName(text, topRow, rowCount, rand) {
+  if (!text || typeof document === "undefined") return [];
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return [];
+  const font = '"Arial Black", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
+  let fontSize = rowCount * 10 * 1.05;
+  ctx.font = "900 " + fontSize + "px " + font;
+  const textWidth = ctx.measureText(text).width;
+  if (textWidth / 6 > 60) fontSize *= 60 / (textWidth / 6);
+  const lines = Math.round(fontSize / 10.5);
+
+  if (lines < 5) {
+    const chars = graphemes(text);
+    const totalWidth = chars.reduce((sum, ch) => sum + charWidth(ch), 0);
+    const gap = (totalWidth * 2 - 1 <= 60) ? 1 : 0;
+    let col = Math.floor(CX - (totalWidth + gap * (chars.length - 1)) / 2);
+    const row = topRow + rowCount - 2;
+    return chars.map(ch => {
+      const cell = { col, row, ch, wide: charWidth(ch) === 2, at: rand() };
+      col += charWidth(ch) + gap;
+      return cell;
+    });
+  }
+
+  canvas.width = 384;
+  canvas.height = (lines + 2) * 10;
+  ctx.font = "900 " + fontSize + "px " + font;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#fff";
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2 + fontSize * .04);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const cells = [];
+  const firstRow = topRow + Math.max(0, Math.floor((rowCount - lines - 2) / 2));
+  for (let row = 0; row < lines + 2; row++) {
+    for (let col = 0; col < 64; col++) {
+      let alpha = 0;
+      for (let y = 0; y < 10; y++)
+        for (let x = 0; x < 6; x++)
+          alpha += pixels[((row * 10 + y) * canvas.width + col * 6 + x) * 4 + 3];
+      const coverage = alpha / 15300;
+      if (coverage >= .42) cells.push({ col, row: firstRow + row, ch: coverage > .7 ? "#" : "+", wide: false, at: rand() });
+    }
+  }
+  return cells;
+}
+
+/* ---------- Подарок из символов ---------- */
+function makeGift(width, height) {
+  const center = Math.floor((width - 2) / 2) + 1;
+  const mid = Math.floor(height / 2);
+  const rows = [];
+  rows.push(Array.from({ length: width }, (_, i) =>
+    i === center - 1 ? { ch: "(", part: "bow" } :
+    i === center     ? { ch: "@", part: "bow" } :
+    i === center + 1 ? { ch: ")", part: "bow" } : { ch: " ", part: "box" }));
+  for (let row = 0; row < height; row++) {
+    rows.push(Array.from({ length: width }, (_, i) =>
+      (i === center || row === mid)
+        ? { ch: "#", part: "ribbon" }
+        : { ch: "#%&@#W"[(row * 7 + i * 3) % 6], part: row === 0 ? "lid" : i === 0 ? "side" : "box" }));
+  }
+  return rows;
+}
+
+/* ---------- Сцена: кадр по времени ---------- */
+function createScene(finish, rawName, fallbackName, seed = 1) {
+  const name = cleanName(rawName || "");
+  const config = FINISH_CONFIG[finish] || FINISH_CONFIG.forest;
+  const rand = seededRandom(seed * 7919 + finish.length * 31 + 17);
+  const crown = buildCrown(config, rand);
+  const nameCells = rasterizeName(name || fallbackName, 1, 8, rand);
+  const snowflakes = Array.from({ length: 90 }, () => ({
+    x: rand() * 64, y: rand() * 52,
+    speed: 2 + rand() * 3.5,
+    drift: rand() * Math.PI * 2,
+    ch: ".*+'" [Math.floor(rand() * 4)]
+  }));
+  const goldLight = hexToRgb("#ffcf62"), goldPale = hexToRgb("#fff8de"), goldDark = hexToRgb("#e39129");
+  const colorCache = new Map();
+  const cellCount = COLS * ROWS;
+  const depth = new Float32Array(cellCount);
+  const frameBuf = {
+    chars: Array(cellCount).fill(" "),
+    colors: Array(cellCount).fill(""),
+    glow: new Uint8Array(cellCount),
+    wide: new Uint8Array(cellCount),
+    snow: new Uint8Array(cellCount)
+  };
+
+  function plot(col, row, ch, color, priority = 99, glow = 0, wide = 0) {
+    if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
+    const idx = row * COLS + col;
+    if (priority < depth[idx]) return;
+    depth[idx] = priority;
+    frameBuf.chars[idx] = ch;
+    frameBuf.colors[idx] = color;
+    frameBuf.glow[idx] = glow;
+    frameBuf.wide[idx] = wide;
+    frameBuf.snow[idx] = 0;
+  }
+
+  function project(x, y, z, rotation) {
+    const cosR = Math.cos(rotation), sinR = Math.sin(rotation);
+    const rx = x * cosR + z * sinR;
+    const rz = -x * sinR + z * cosR;
+    const cy = y * COS_TILT - rz * SIN_TILT;
+    return { col: Math.round(CX + rx * CELL_W), row: Math.round(CY - cy * CELL_H), z: rz * COS_TILT + y * SIN_TILT, rx, rz };
+  }
+
+  function frame(time, dt, animateSnow = true) {
+    depth.fill(-1e9);
+    frameBuf.chars.fill(" ");
+    frameBuf.colors.fill("");
+    frameBuf.glow.fill(0);
+    frameBuf.wide.fill(0);
+    frameBuf.snow.fill(0);
+
+    const rotation = .35 + time * .32;
+    const cosR = Math.cos(rotation), sinR = Math.sin(rotation);
+
+    /* земля */
+    for (let layer = 0; layer < 4; layer++) {
+      const half = [24, 28, 30, 31][layer];
+      for (let offset = -half; offset <= half; offset++) {
+        const r = Math.abs(offset) / half;
+        if (layer === 0 && r > .95) continue;
+        const ch = layer === 0
+          ? (Math.abs(offset) % 3 === 0 ? "_" : "~")
+          : "~-.,'"[(((offset * 7 + layer * 3 + 50) % 5) + 5) % 5];
+        plot(CX + offset, 46 + layer, ch, rgbString(mixRgb([214, 232, 245], [70, 96, 110], .25 + r * .5 + layer * .12)), -50);
+      }
+    }
+
+    /* ствол */
+    if (time > TIMELINE.trunk) {
+      const t = easeOutCubic(clamp01((time - TIMELINE.trunk) / .5));
+      for (let y = 0; y <= .73 * t; y += .06) {
+        for (let a = 0; a < Math.PI * 2; a += .35) {
+          const p = project(Math.sin(a) * .2, y, Math.cos(a) * .2, rotation);
+          plot(p.col, p.row, p.rz > .08 ? "#" : "%", p.rz > .08 ? "#a5704a" : "#6b4a35", p.z);
+        }
+      }
+    }
+
+    /* крона: ярусы падают с отскоком и вращаются */
+    const lightDir = [-.42, .55, .72];
+    for (const pt of crown.points) {
+      const start = TIMELINE.tiers + pt.tier * TIMELINE.tierStep;
+      if (time < start) continue;
+      const dropProgress = clamp01((time - start) / TIMELINE.tierDrop);
+      const dropOffset = (1 - bounceEase(dropProgress)) * 2.4;
+      const scale = .55 + .45 * easeOutCubic(Math.min(1, dropProgress * 1.6));
+      const x = pt.x * scale, z = pt.z * scale, y = pt.y + dropOffset;
+      const rx = x * cosR + z * sinR;
+      const rz = -x * sinR + z * cosR;
+      const cy = y * COS_TILT - rz * SIN_TILT;
+      const col = Math.round(CX + rx * CELL_W);
+      const row = Math.round(CY - cy * CELL_H);
+      const depthVal = rz * COS_TILT + y * SIN_TILT;
+      if (col < 0 || col >= COLS || row < 0 || row >= ROWS || depthVal < depth[row * COLS + col]) continue;
+
+      const nx = pt.nx * cosR + pt.nz * sinR;
+      const nz = -pt.nx * sinR + pt.nz * cosR;
+      const upBias = pt.t < .22 ? -.5 : .42;
+      const brightness = clamp01((.38 + clamp01(nx * lightDir[0] + upBias * lightDir[1] + nz * lightDir[2]) * .62 + Math.max(0, pt.lobe) * .12) * (1 - pt.shadow * .75));
+      const level = Math.round(brightness * 5);
+      const sinceLand = time - (start + TIMELINE.tierDrop);
+      const isFlash = sinceLand >= 0 && sinceLand < .28 && pt.t < .3;
+      const isTop = pt.t < .2;
+      const palette = pt.shadow > .55 ? SHADOW_CHARS : LEAF_CHARS[level];
+      const ch = palette[Math.floor(pt.pick * palette.length)];
+      const cacheKey = isFlash ? "flash" : (pt.color[0] | 0) + "," + (pt.color[1] | 0) + "," + (pt.color[2] | 0) + "|" + level + "|" + (+!!isTop);
+      let color = colorCache.get(cacheKey);
+      if (!color) {
+        const factor = .62 + level * .12;
+        const scaled = [pt.color[0] * factor, pt.color[1] * factor, pt.color[2] * factor];
+        color = isFlash ? "#ffffff" : rgbString(isTop
+          ? mixRgb(scaled, [255, 255, 235], .18 + level * .05)
+          : mixRgb(scaled, [255, 255, 240], level >= 5 ? .1 : 0));
+        if (colorCache.size < 4000) colorCache.set(cacheKey, color);
+      }
+      const idx = row * COLS + col;
+      depth[idx] = depthVal;
+      frameBuf.chars[idx] = ch;
+      frameBuf.colors[idx] = color;
+      frameBuf.glow[idx] = +!!isFlash;
+    }
+
+    /* золотая лента */
+    if (time > TIMELINE.ribbon) {
+      const progress = clamp01((time - TIMELINE.ribbon) / TIMELINE.ribbonDur);
+      for (let n = 0; n <= 520 * progress; n++) {
+        const i = n / 520;
+        const y = .55 + i * (crown.height - .75);
+        const radius = crown.outline(y) + .2;
+        const angle = i * Math.PI * 2 * 3.2 + .6;
+        const p = project(Math.sin(angle) * radius, y, Math.cos(angle) * radius, rotation);
+        const isHead = progress < 1 && n > 520 * progress - 6;
+        const shimmer = .5 + .5 * Math.sin(i * 46 - time * 5);
+        const front = p.rz > 0;
+        const ch = isHead ? "@" : front ? (shimmer > .72 ? "*" : "~") : ".";
+        const color = isHead ? "#ffffff" : rgbString(front ? mixRgb(goldLight, goldPale, shimmer * .8) : mixRgb(goldDark, goldLight, .3));
+        plot(p.col, p.row, ch, color, p.z + .08, (front || isHead) ? 1 : 0);
+      }
+    }
+
+    /* лампочки */
+    if (time > TIMELINE.lights) {
+      for (const bulb of crown.bulbs) {
+        if (time < TIMELINE.lights + bulb.order) continue;
+        const p = project(bulb.x, bulb.y, bulb.z, rotation);
+        const twinkle = .5 + .5 * Math.sin(time * 3.2 + bulb.phase);
+        plot(p.col, p.row, twinkle > .35 ? (twinkle > .8 ? "@" : "o") : ".", twinkle > .35 ? bulb.color : "#4a5a52", p.z + .05, twinkle > .35 ? 1 : 0);
+      }
+    }
+
+    /* звезда */
+    if (time > TIMELINE.star) {
+      const reveal = easeOutCubic(clamp01((time - TIMELINE.star) / .7));
+      const pulse = .5 + .5 * Math.sin(time * 4);
+      /* звезда сидит на кончике кроны (у каждой палитры своя высота) */
+      const starTop = Math.round(CY - crown.height * COS_TILT * CELL_H) - Math.ceil(STAR_CENTER_ROW) - 1;
+      STAR_ART.forEach((line, row) => {
+        [...line].forEach((ch, colIdx) => {
+          if (ch === " " || Math.hypot((colIdx - STAR_CENTER_COL) / STAR_CENTER_COL, (row - STAR_CENTER_ROW) / STAR_CENTER_ROW) > reveal * 1.35) return;
+          const color = ch === "@" ? (pulse > .5 ? "#fffbe8" : "#ffe9a0")
+            : ch === "#" ? "#ffd75e"
+            : rgbString(mixRgb(hexToRgb("#c9a646"), hexToRgb("#ffe9a0"), pulse));
+          plot(STAR_LEFT + colIdx, starTop + row, ch, color, 200, 1);
+        });
+      });
+    }
+
+    /* подарки */
+    if (time > TIMELINE.gifts) {
+      GIFT_PLACEMENTS.forEach((gift, idx) => {
+        const progress = easeOutCubic(clamp01((time - TIMELINE.gifts - idx * .15) / .6));
+        if (progress <= 0) return;
+        const targetCol = gift.side < 0 ? CX - gift.offset - Math.floor(gift.w / 2) : CX + gift.offset - Math.floor(gift.w / 2);
+        const startCol = gift.side < 0 ? -gift.w - 2 : 66;
+        const col = Math.round(startCol + (targetCol - startCol) * progress);
+        const rowsData = makeGift(gift.w, gift.h);
+        const base = hexToRgb(config.gifts[gift.color % config.gifts.length]);
+        const partColors = {
+          box: rgbString(base),
+          lid: rgbString(mixRgb(base, [255, 255, 255], .28)),
+          side: rgbString(mixRgb(base, [0, 0, 0], .3)),
+          ribbon: "#ffd34e",
+          bow: "#ffe58a"
+        };
+        rowsData.forEach((rowData, row) => rowData.forEach((cell, cellCol) => {
+          if (cell.ch !== " ") plot(col + cellCol, CY - gift.h + row, cell.ch, partColors[cell.part], 150, cell.part === "bow" ? 1 : 0);
+        }));
+      });
+    }
+
+    /* имя */
+    if (time > TIMELINE.name) {
+      for (const cell of nameCells) {
+        const start = TIMELINE.name + cell.at * 1.2;
+        if (time < start) continue;
+        const isSparkle = time - start < .16;
+        const sweep = ((cell.col - (time - TIMELINE.name) * 22) % 48 + 48) % 48;
+        const color = isSparkle ? "#ffffff" : sweep < 5 ? "#fff6d0" : cell.wide ? "#ffe08a" : "#ffd75e";
+        plot(cell.col, cell.row, isSparkle ? "*" : cell.ch, color, 300, 1, cell.wide ? 1 : 0);
+        if (cell.wide) plot(cell.col + 1, cell.row, "", color, 300, 0, 0);
+      }
+    }
+
+    /* снег */
+    for (const flake of snowflakes) {
+      flake.y += flake.speed * (dt || 0);
+      flake.x += Math.sin(time * .8 + flake.drift) * (dt || 0) * .8;
+      if (flake.y >= ROWS) { flake.y -= ROWS; flake.x = (flake.x * 7.3 + 11) % 64; }
+      if (!animateSnow) continue;
+      const col = Math.floor(((flake.x % 64) + 64) % 64);
+      const row = Math.floor(flake.y);
+      const idx = row * COLS + col;
+      if (idx >= 0 && idx < cellCount && frameBuf.chars[idx] === " ") {
+        frameBuf.chars[idx] = flake.ch;
+        frameBuf.colors[idx] = flake.ch === "." ? "#5d7380" : "#b9cad6";
+        frameBuf.snow[idx] = 1;
+      }
+    }
+
+    return frameBuf;
+  }
+
+  return { frame, finish, name, exportTime: TIMELINE.end + .4, videoDuration: TIMELINE.end + 2.5 };
+}
+
+/* ---------- Снежинка: растёт, вращается и мерцает ---------- */
+function createSnowflakeScene(finish, text, seed = 1) {
+  const config = FINISH_CONFIG[finish] || FINISH_CONFIG.snow;
+  const rand = seededRandom(seed * 104729 + finish.length * 131 + 7);
+  const ROW_ASPECT = 1.7; /* шаг строки по вертикали в единицах ширины символа */
+  const CENTER_ROW = 28; /* центр ниже обычного: над снежинкой остаётся место для текста */
+  const RADIUS = 29;
+  const deep = hexToRgb(config.leaf);
+  const frostRgb = config.frost ? hexToRgb(config.frost) : null;
+  const armJitter = Array.from({ length: 6 }, () => 0.88 + rand() * 0.28);
+  const sparkles = Array.from({ length: 26 }, () => ({
+    angle: rand() * Math.PI * 2,
+    radius: 9 + rand() * 23,
+    speed: 1 + rand() * 3,
+    phase: rand() * Math.PI * 2
+  }));
+  const snowflakes = Array.from({ length: 70 }, () => ({
+    x: rand() * 64,
+    y: rand() * 52,
+    speed: 2 + rand() * 3.5,
+    drift: rand() * Math.PI * 2,
+    ch: ".*+'" [Math.floor(rand() * 4)]
+  }));
+  const cleanText = cleanName(text || "");
+  const textCells = cleanText ? rasterizeName(cleanText, 1, 8, rand) : [];
+  const cellCount = COLS * ROWS;
+  const depth = new Float32Array(cellCount);
+  const frameBuf = {
+    chars: Array(cellCount).fill(" "),
+    colors: Array(cellCount).fill(""),
+    glow: new Uint8Array(cellCount),
+    wide: new Uint8Array(cellCount),
+    snow: new Uint8Array(cellCount)
+  };
+
+  function armBaseColor(armIdx) {
+    return hexToRgb(config.colors ? config.colors[armIdx % config.colors.length] : config.light);
+  }
+  function iceColor(armIdx, frac) {
+    let c = mixRgb(deep, armBaseColor(armIdx), clamp01(0.28 + 0.68 * frac));
+    if (frostRgb) c = mixRgb(c, frostRgb, 0.28 * frac);
+    return rgbString(c);
+  }
+  function bulbColor(armIdx, salt = 0) {
+    return config.bulbs[(armIdx + salt) % config.bulbs.length];
+  }
+  function plotCell(col, row, ch, color, priority = 5, glow = 0, wide = 0) {
+    if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
+    const idx = row * COLS + col;
+    if (priority < depth[idx]) return;
+    depth[idx] = priority;
+    frameBuf.chars[idx] = ch;
+    frameBuf.colors[idx] = color;
+    frameBuf.glow[idx] = glow;
+    frameBuf.wide[idx] = wide;
+    frameBuf.snow[idx] = 0;
+  }
+  function plotVisual(vx, vy, ch, color, priority = 5, glow = 0) {
+    plotCell(Math.round(CX + vx), Math.round(CENTER_ROW + vy / ROW_ASPECT), ch, color, priority, glow, 0);
+  }
+  function traceLine(x1, y1, x2, y2, step, fn) {
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(1, Math.ceil(dist / step));
+    for (let sIdx = 0; sIdx <= steps; sIdx++) {
+      const u = sIdx / steps;
+      fn(x1 + (x2 - x1) * u, y1 + (y2 - y1) * u, u, sIdx);
+    }
+  }
+
+  function frame(time, dt, animateSnow = true) {
+    depth.fill(-1e9);
+    frameBuf.chars.fill(" ");
+    frameBuf.colors.fill("");
+    frameBuf.glow.fill(0);
+    frameBuf.wide.fill(0);
+    frameBuf.snow.fill(0);
+
+    const assembly = clamp01(time / 3.2);
+    const rot = -Math.PI / 2 - 0.45 * (1 - easeOutCubic(assembly)) + Math.max(0, time - 3.2) * 0.10;
+    const breathe = 1 + 0.018 * Math.sin(time * 1.2);
+    const R = RADIUS * breathe;
+    const armPoint = (armIdx, frac) => {
+      const a = rot + armIdx * Math.PI / 3;
+      return [Math.cos(a) * R * frac, Math.sin(a) * R * frac];
+    };
+
+    /* шестиугольное кольцо между лучами */
+    const ringProgress = clamp01((time - 2.0) / 1.1);
+    if (ringProgress > 0) {
+      for (let armIdx = 0; armIdx < 6; armIdx++) {
+        const segProgress = clamp01(ringProgress * 6 - armIdx);
+        if (segProgress <= 0) continue;
+        const [x1, y1] = armPoint(armIdx, 0.58);
+        const [x2, y2] = armPoint(armIdx + 1, 0.58);
+        traceLine(x1, y1, x2, y2, 1.25, (x, y, u, sIdx) => {
+          if (u > segProgress) return;
+          plotVisual(x, y, sIdx % 3 === 0 ? "*" : ".", iceColor(armIdx, 0.58), 3, sIdx % 9 === 0 ? 1 : 0);
+        });
+      }
+    }
+
+    /* лучи: позвоночник, ветви ёлочкой и светящиеся оконечности */
+    const BRANCHES = [{ f: 0.36, len: 5.0 }, { f: 0.58, len: 6.8 }, { f: 0.79, len: 4.2 }];
+    for (let armIdx = 0; armIdx < 6; armIdx++) {
+      const a = rot + armIdx * Math.PI / 3;
+      const dirX = Math.cos(a), dirY = Math.sin(a);
+      const local = clamp01((time - armIdx * 0.22) / 1.7);
+      const localEase = easeOutCubic(local);
+      if (localEase <= 0) continue;
+
+      for (let r = 0; r <= R; r += 0.85) {
+        const frac = r / R;
+        if (frac > localEase) break;
+        const sIdx = Math.round(r / 0.85);
+        const twinkle = Math.sin(time * 3 + armIdx * 1.7 + sIdx * 0.7);
+        const isGlow = sIdx % 11 === 0 && twinkle > 0.35;
+        const ch = frac > 0.97 ? "*" : (sIdx % 6 === 0 ? "+" : "#");
+        plotVisual(dirX * r, dirY * r, ch, isGlow ? bulbColor(armIdx, sIdx) : iceColor(armIdx, frac), 5, isGlow ? 1 : 0);
+      }
+
+      for (const branch of BRANCHES) {
+        if (localEase <= branch.f) continue;
+        const branchProgress = clamp01((localEase - branch.f) / 0.20);
+        const len = branch.len * breathe * armJitter[armIdx];
+        for (const side of [-1, 1]) {
+          const ba = a + side * 0.96;
+          const bdx = Math.cos(ba), bdy = Math.sin(ba);
+          for (let d = 0; d <= len; d += 0.85) {
+            const u = d / len;
+            if (u > branchProgress) break;
+            const sIdx = Math.round(d / 0.85);
+            const radial = Math.min(1, Math.hypot(dirX * branch.f * R + bdx * d, dirY * branch.f * R + bdy * d) / R);
+            const ch = u > 0.85 ? "*" : (sIdx % 4 === 0 ? "+" : "#");
+            plotVisual(dirX * branch.f * R + bdx * d, dirY * branch.f * R + bdy * d, ch, iceColor(armIdx, radial * 0.85), 4, 0);
+          }
+          if (branchProgress >= 1) {
+            const tipGlow = Math.sin(time * 3.4 + armIdx * 2 + side) > 0.45 ? 1 : 0;
+            plotVisual(dirX * branch.f * R + bdx * len, dirY * branch.f * R + bdy * len, "*", iceColor(armIdx, 1), 6, tipGlow);
+          }
+        }
+      }
+
+      if (localEase >= 0.98) {
+        const pulse = 0.5 + 0.5 * Math.sin(time * 3 + armIdx * 1.7);
+        const tipCh = pulse > 0.75 ? "@" : pulse > 0.35 ? "*" : "+";
+        const tipX = dirX * R, tipY = dirY * R;
+        plotVisual(tipX, tipY, tipCh, bulbColor(armIdx), 20, 1);
+        if (pulse > 0.55) {
+          const px = -dirY, py = dirX;
+          plotVisual(tipX + px * 2.2, tipY + py * 2.2, "*", bulbColor(armIdx), 15, 1);
+          plotVisual(tipX - px * 2.2, tipY - py * 2.2, "*", bulbColor(armIdx), 15, 1);
+          plotVisual(tipX - dirX * 2.2, tipY - dirY * 2.2, "*", bulbColor(armIdx), 15, 1);
+        }
+      }
+    }
+
+    /* центральный шестигранник и ядро */
+    const coreProgress = clamp01((time - 0.3) / 0.8);
+    if (coreProgress > 0) {
+      const coreR = 4.2 * breathe;
+      for (let side = 0; side < 6; side++) {
+        const a1 = rot + side * Math.PI / 3, a2 = rot + (side + 1) * Math.PI / 3;
+        traceLine(Math.cos(a1) * coreR, Math.sin(a1) * coreR, Math.cos(a2) * coreR, Math.sin(a2) * coreR, 0.85, (x, y, u) => {
+          if (u > coreProgress) return;
+          plotVisual(x, y, "#", iceColor(0, 0.08), 10, 0);
+        });
+      }
+      if (coreProgress >= 1) {
+        const corePulse = 0.5 + 0.5 * Math.sin(time * 4);
+        plotVisual(0, 0, corePulse > 0.6 ? "@" : "*", rgbString(mixRgb(hexToRgb(config.light), [255, 255, 255], 0.45)), 30, 1);
+      }
+    }
+
+    /* текст над снежинкой — как имя у ёлки: крупные золотые буквы с бегущим бликом */
+    if (textCells.length) {
+      for (const cell of textCells) {
+        const appear = 2.6 + cell.at * 1.2;
+        if (time < appear) continue;
+        const isSparkle = time - appear < .16;
+        const sweep = ((cell.col - (time - 2.6) * 22) % 48 + 48) % 48;
+        const color = isSparkle ? "#ffffff" : sweep < 5 ? "#fff6d0" : cell.wide ? "#ffe08a" : "#ffd75e";
+        plotCell(cell.col, cell.row, isSparkle ? "*" : cell.ch, color, 300, 1, cell.wide ? 1 : 0);
+        if (cell.wide) plotCell(cell.col + 1, cell.row, "", color, 300, 0, 0);
+      }
+    }
+
+    /* редкие блёстки вокруг снежинки */
+    for (let i = 0; i < sparkles.length; i++) {
+      const sp = sparkles[i];
+      if (Math.sin(time * sp.speed + sp.phase) <= 0.82) continue;
+      const a = sp.angle + rot * 0.35;
+      plotVisual(Math.cos(a) * sp.radius * breathe, Math.sin(a) * sp.radius * breathe, i % 3 ? "*" : "+", iceColor(i % 6, sp.radius / RADIUS), 1, 1);
+    }
+
+    /* падающий снег */
+    for (const flake of snowflakes) {
+      flake.y += flake.speed * (dt || 0);
+      flake.x += Math.sin(time * 0.8 + flake.drift) * (dt || 0) * 0.8;
+      if (flake.y >= ROWS) { flake.y -= ROWS; flake.x = (flake.x * 7.3 + 11) % 64; }
+      if (!animateSnow) continue;
+      const col = Math.floor(((flake.x % 64) + 64) % 64);
+      const row = Math.floor(flake.y);
+      const idx = row * COLS + col;
+      if (idx >= 0 && idx < cellCount && frameBuf.chars[idx] === " ") {
+        frameBuf.chars[idx] = flake.ch;
+        frameBuf.colors[idx] = flake.ch === "." ? "#5d7380" : "#b9cad6";
+        frameBuf.snow[idx] = 1;
+      }
+    }
+
+    return frameBuf;
+  }
+
+  return { frame, finish, name: cleanText, exportTime: 4.2, videoDuration: 6.8 };
+}
+
+/* ---------- Текстовый снимок кадра ---------- */
+function snapshotText(frameData) {
+  const lines = [];
+  for (let row = 0; row < ROWS; row++) {
+    let line = "";
+    for (let col = 0; col < COLS; col++) {
+      const idx = row * COLS + col;
+      line += frameData.snow[idx] ? " " : frameData.chars[idx];
+    }
+    lines.push(line.trimEnd());
+  }
+  while (lines.length && !lines[0]) lines.shift();
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  return lines.join("\n");
+}
+
+/* ---------- Отрисовка кадра на canvas ---------- */
+function drawScene(ctx, frameData, width, height, footer = "") {
+  ctx.fillStyle = SCENE_BG;
+  ctx.fillRect(0, 0, width, height);
+  const grad = ctx.createRadialGradient(width / 2, height * .55, 10, width / 2, height * .55, Math.max(width, height) * .7);
+  grad.addColorStop(0, "#211040");
+  grad.addColorStop(1, SCENE_BG);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+
+  const footerSpace = footer ? height * .05 : 0;
+  const cellW = Math.min(width / 66, (height - footerSpace) / 53 * .6 / 1.02);
+  const fontSize = cellW / .6;
+  const lineH = fontSize * 1.02;
+  const offsetX = (width - cellW * 64) / 2;
+  const offsetY = (height - footerSpace - lineH * 52) / 2;
+  ctx.font = "600 " + fontSize + "px " + MONO_FONT;
+  ctx.textBaseline = "top";
+  ctx.textAlign = "center";
+
+  const squash = 1.32;
+  ctx.save();
+  ctx.scale(1, squash);
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.shadowBlur = pass ? fontSize * .7 : 0;
+    let lastColor = "";
+    for (let i = 0; i < frameData.chars.length; i++) {
+      const ch = frameData.chars[i];
+      if (!ch || ch === " " || frameData.glow[i] !== pass) continue;
+      const color = frameData.colors[i];
+      if (color !== lastColor) {
+        ctx.fillStyle = color;
+        if (pass) ctx.shadowColor = color;
+        lastColor = color;
+      }
+      const col = i % 64, row = Math.floor(i / 64);
+      const x = offsetX + (col + (frameData.wide[i] ? 1 : .5)) * cellW;
+      ctx.fillText(ch, x, (offsetY + row * lineH - fontSize * .05) / squash);
+    }
+  }
+  ctx.restore();
+  ctx.shadowBlur = 0;
+  if (footer) {
+    ctx.font = Math.round(fontSize * .9) + "px " + MONO_FONT;
+    ctx.fillStyle = "#5f7a70";
+    ctx.fillText(footer, width / 2, height - footerSpace * .85);
+  }
+}
+
+/* ---------- Экспорт: PNG / видео / копирование ---------- */
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+async function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fallback ниже */ }
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
+
+const VIDEO_MIME_TYPES = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+function canRecordVideo() {
+  return typeof MediaRecorder !== "undefined" &&
+    typeof HTMLCanvasElement.prototype.captureStream === "function" &&
+    VIDEO_MIME_TYPES.some(m => MediaRecorder.isTypeSupported(m));
+}
+
+async function recordVideo(onProgress) {
+  const mime = VIDEO_MIME_TYPES.find(m => MediaRecorder.isTypeSupported(m));
+  if (!mime) throw new Error("video unsupported");
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1440;
+  canvas.style.cssText = "position:fixed;left:-99999px;top:0;width:10px;height:10px;pointer-events:none";
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) { canvas.remove(); throw new Error("canvas unavailable"); }
+
+  const videoScene = makeActiveScene();
+  const stream = canvas.captureStream(30);
+  const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+  const chunks = [];
+  recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const total = videoScene.videoDuration || (TIMELINE.end + 2.5);
+  const stopped = new Promise(res => { recorder.onstop = () => res(); });
+
+  drawScene(ctx, videoScene.frame(0, 0), canvas.width, canvas.height);
+  recorder.start(500);
+  const startedAt = performance.now();
+  let lastDraw = startedAt;
+  await new Promise(resolve => {
+    const timer = setInterval(() => {
+      const now = performance.now();
+      const t = Math.min(total, (now - startedAt) / 1000);
+      drawScene(ctx, videoScene.frame(t, Math.min(.1, (now - lastDraw) / 1000)), canvas.width, canvas.height);
+      lastDraw = now;
+      if (onProgress) onProgress(t / total);
+      if (t >= total) { clearInterval(timer); resolve(); }
+    }, 1000 / 30);
+  });
+  recorder.stop();
+  await stopped;
+  stream.getTracks().forEach(tr => tr.stop());
+  canvas.remove();
+  return { blob: new Blob(chunks, { type: mime.split(";")[0] }), ext: mime.startsWith("video/mp4") ? "mp4" : "webm" };
+}
+
+/* ---------- Состояние и UI ---------- */
+const canvas = document.getElementById("treeCanvas");
+const nameInput = document.getElementById("nameInput");
+const statusEl = document.getElementById("statusEl");
+const saveVideoBtn = document.getElementById("saveVideoBtn");
+const saveVideoLabel = document.getElementById("saveVideoLabel");
+const savePngBtn = document.getElementById("savePngBtn");
+const copyTextBtn = document.getElementById("copyTextBtn");
+const replayBtn = document.getElementById("replayBtn");
+const treeTabBtn = document.getElementById("tabTreeBtn");
+const snowflakeTabBtn = document.getElementById("tabSnowflakeBtn");
+const finishGroup = document.getElementById("finishGroup");
+const studioEl = document.getElementById("studioEl");
+const copyFallback = document.getElementById("copyFallback");
+const copyFallbackText = document.getElementById("copyFallbackText");
+const copyFallbackClose = document.getElementById("copyFallbackClose");
+
+const state = { finish: "forest", savedFinish: { tree: "forest", snowflake: "snow" }, mode: "tree", replay: 0, settledName: cleanName(nameInput.value) };
+let currentFrame = null;
+let teardownAnimation = null;
+let statusTimer = 0;
+let videoProgress = null;
+
+function showStatus(message, isError = false) {
+  statusEl.textContent = message;
+  statusEl.classList.toggle("is-error", isError);
+  clearTimeout(statusTimer);
+  if (message) {
+    statusTimer = setTimeout(() => {
+      statusEl.textContent = "";
+      statusEl.classList.remove("is-error");
+    }, 5000);
+  }
+}
+
+function makeActiveScene() {
+  return state.mode === "snowflake"
+    ? createSnowflakeScene(state.finish, state.settledName, state.replay + 1)
+    : createScene(state.finish, state.settledName, MERRY_PLAIN, state.replay + 1);
+}
+
+function restartScene() {
+  if (teardownAnimation) { teardownAnimation(); teardownAnimation = null; }
+  canvas.setAttribute("aria-label", state.mode === "snowflake"
+    ? (state.settledName ? "Анимированная снежинка: " + state.settledName : "Анимированная снежинка")
+    : "Анимированная ASCII-ёлка: " + (state.settledName || MERRY_PLAIN));
+  const scene = makeActiveScene();
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let rafId = 0, startStamp = 0, elapsed = 0, visible = true, intersecting = true, stopped = false;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function resize() {
+    const w = canvas.clientWidth || 1;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(w * CANVAS_ASPECT * dpr);
+    if (currentFrame) drawScene(ctx, currentFrame, canvas.width, canvas.height);
+  }
+  function draw(dt) {
+    currentFrame = scene.frame(elapsed, dt);
+    drawScene(ctx, currentFrame, canvas.width, canvas.height);
+  }
+  function tick(stamp) {
+    rafId = 0;
+    if (stopped || !visible || !intersecting) { startStamp = 0; return; }
+    if (!startStamp) startStamp = stamp;
+    const diff = stamp - startStamp;
+    if (diff >= 31.333333333333336) {
+      const dt = Math.min(.1, diff / 1000);
+      elapsed += dt;
+      startStamp = stamp;
+      draw(dt);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+  function kick() {
+    if (!rafId && !reducedMotion && !stopped) rafId = requestAnimationFrame(tick);
+  }
+
+  resize();
+  if (reducedMotion) {
+    elapsed = scene.exportTime || (TIMELINE.end + .5);
+    draw(0);
+  } else {
+    draw(0);
+    kick();
+  }
+
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(canvas);
+  const intersectionObserver = new IntersectionObserver(entries => {
+    intersecting = entries[0].isIntersecting;
+    if (intersecting) kick();
+  });
+  intersectionObserver.observe(canvas);
+  function onVisibility() {
+    visible = document.visibilityState === "visible";
+    if (visible) kick();
+  }
+  document.addEventListener("visibilitychange", onVisibility);
+
+  teardownAnimation = () => {
+    stopped = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+    resizeObserver.disconnect();
+    intersectionObserver.disconnect();
+    document.removeEventListener("visibilitychange", onVisibility);
+  };
+}
+
+/* вкладки: ёлка / снежинка */
+function syncFinishButtons() {
+  document.querySelectorAll("[data-finish]").forEach(b => {
+    const active = b.dataset.finish === state.finish;
+    b.classList.toggle("is-active", active);
+    b.setAttribute("aria-checked", active ? "true" : "false");
+  });
+}
+function selectMode(mode) {
+  if (state.mode === mode) return;
+  state.savedFinish[state.mode] = state.finish;
+  state.mode = mode;
+  state.finish = state.savedFinish[mode];
+  syncFinishButtons();
+  const isTree = mode === "tree";
+  treeTabBtn.classList.toggle("is-active", isTree);
+  treeTabBtn.setAttribute("aria-selected", isTree ? "true" : "false");
+  snowflakeTabBtn.classList.toggle("is-active", !isTree);
+  snowflakeTabBtn.setAttribute("aria-selected", !isTree ? "true" : "false");
+  finishGroup.setAttribute("aria-label", isTree ? "Цвет ёлки" : "Цвет снежинки");
+  studioEl.setAttribute("aria-label", isTree ? "Анимированная ASCII-ёлка" : "Анимированная снежинка");
+  restartScene();
+}
+treeTabBtn.addEventListener("click", () => selectMode("tree"));
+snowflakeTabBtn.addEventListener("click", () => selectMode("snowflake"));
+
+/* имя: ввод сразу, анимация — после паузы 450 мс (как в оригинале) */
+let debounceTimer = 0;
+nameInput.addEventListener("input", () => {
+  const limited = graphemes(nameInput.value).slice(0, 20).join("");
+  if (limited !== nameInput.value) nameInput.value = limited;
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    const cleaned = cleanName(nameInput.value);
+    if (cleaned !== state.settledName) {
+      state.settledName = cleaned;
+      restartScene();
+    }
+  }, 450);
+});
+
+/* цвет фигуры */
+document.querySelectorAll("[data-finish]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (state.finish === btn.dataset.finish) return;
+    state.finish = btn.dataset.finish;
+    state.savedFinish[state.mode] = state.finish;
+    syncFinishButtons();
+    restartScene();
+  });
+});
+
+/* повтор */
+replayBtn.addEventListener("click", () => {
+  state.replay += 1;
+  restartScene();
+});
+
+/* копировать текст текущего кадра */
+copyTextBtn.addEventListener("click", async () => {
+  const text = currentFrame ? snapshotText(currentFrame) : "";
+  const ok = await copyToClipboard(text);
+  if (ok) {
+    copyFallback.hidden = true;
+    showStatus("Скопировано. Вставьте в блок кода или туда, где моноширинный шрифт.");
+  } else {
+    /* Браузер может запретить автокопирование (например, во встроенном iframe) —
+       показываем текст, чтобы его можно было выделить и скопировать вручную. */
+    copyFallbackText.value = text;
+    copyFallback.hidden = false;
+    copyFallbackText.focus();
+    copyFallbackText.select();
+    showStatus("Автокопирование запрещено браузером. Текст ниже — выделите его и скопируйте вручную.", true);
+  }
+});
+copyFallbackClose.addEventListener("click", () => {
+  copyFallback.hidden = true;
+});
+
+/* сохранить PNG 1080x1440 */
+savePngBtn.addEventListener("click", async () => {
+  try {
+    const exportCanvas = document.createElement("canvas");
+    exportCanvas.width = 1080;
+    exportCanvas.height = 1440;
+    const ctx = exportCanvas.getContext("2d");
+    if (!ctx) throw new Error("canvas unavailable");
+    const exportScene = makeActiveScene();
+    const frameData = exportScene.frame(exportScene.exportTime || (TIMELINE.end + .4), 0);
+    drawScene(ctx, frameData, exportCanvas.width, exportCanvas.height);
+    const blob = await new Promise(res => exportCanvas.toBlob(res, "image/png"));
+    if (!blob) throw new Error("export failed");
+    downloadBlob(blob, state.mode === "snowflake" ? "ascii-snowflake.png" : "ascii-christmas-tree.png");
+    showStatus("PNG сохранён.");
+  } catch (e) {
+    showStatus("Не удалось сохранить PNG. Попробуйте «Скопировать текст».", true);
+  }
+});
+
+/* сохранить видео, если браузер умеет */
+if (canRecordVideo()) {
+  saveVideoBtn.hidden = false;
+} else {
+  savePngBtn.classList.add("ascii-action--primary");
+}
+saveVideoBtn.addEventListener("click", async () => {
+  if (videoProgress !== null) return;
+  videoProgress = 0;
+  saveVideoBtn.disabled = true;
+  saveVideoLabel.textContent = "Запись… 0%";
+  try {
+    const result = await recordVideo(p => {
+      videoProgress = p;
+      saveVideoLabel.textContent = "Запись… " + Math.round(p * 100) + "%";
+    });
+    downloadBlob(result.blob, (state.mode === "snowflake" ? "ascii-snowflake." : "ascii-christmas-tree.") + result.ext);
+    showStatus("Видео сохранено — выкладывайте в сторис или отправьте другу.");
+  } catch (e) {
+    showStatus("Этот браузер не может сохранить видео. Попробуйте «Сохранить PNG».", true);
+  } finally {
+    videoProgress = null;
+    saveVideoBtn.disabled = false;
+    saveVideoLabel.textContent = "Сохранить видео";
+  }
+});
+
+restartScene();
+
+/* доступ для отладки и автотестов */
+window.asciiTreeGenerator = {
+  snapshotText: () => currentFrame ? snapshotText(currentFrame) : "",
+  getState: () => ({ finish: state.finish, mode: state.mode, replay: state.replay, settledName: state.settledName })
+};
+})();
+</script>
+</body>
+</html>
